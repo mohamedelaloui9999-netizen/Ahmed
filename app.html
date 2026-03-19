@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instagram Growth Booster</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header {
+            text-align: center; color: white; margin-bottom: 30px;
+            background: rgba(255,255,255,0.1); padding: 30px; border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+        .dashboard { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; }
+        .card {
+            background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+        .card:hover { transform: translateY(-5px); }
+        .input-group { margin-bottom: 20px; }
+        input, textarea, select {
+            width: 100%; padding: 12px; border: 2px solid #e1e5e9; border-radius: 10px;
+            font-size: 16px; transition: border-color 0.3s;
+        }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: #667eea; }
+        button {
+            background: linear-gradient(45deg, #667eea, #764ba2); color: white;
+            border: none; padding: 15px 30px; border-radius: 10px; font-size: 16px;
+            cursor: pointer; transition: all 0.3s; width: 100%; margin-top: 10px;
+        }
+        button:hover { transform: scale(1.05); box-shadow: 0 5px 15px rgba(102,126,234,0.4); }
+        .content-ideas { grid-column: span 2; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .stat-card {
+            background: linear-gradient(45deg, #ff6b6b, #feca57); color: white; padding: 20px;
+            border-radius: 15px; text-align: center; font-weight: bold;
+        }
+        .chart-container { height: 300px; margin-top: 20px; }
+        .tips-list { list-style: none; }
+        .tips-list li {
+            background: #f8f9fa; margin: 10px 0; padding: 15px; border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+        @media (max-width: 768px) {
+            .dashboard { grid-template-columns: 1fr; }
+            .content-ideas { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📈 Instagram Growth Booster</h1>
+            <p>Get 10x more followers with smart, organic strategies</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div id="currentFollowers">1,234</div>
+                <div>Current Followers</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(45deg, #48dbfb, #0abde3);">
+                <div id="growthRate">+12%</div>
+                <div>Weekly Growth</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(45deg, #10dc60, #0fa958);">
+                <div id="engagementRate">4.2%</div>
+                <div>Engagement Rate</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(45deg, #ff9ff3, #f368e0);">
+                <div id="optimalPostTime">8 PM</div>
+                <div>Best Post Time</div>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <div class="card">
+                <h3>🎯 Profile Analyzer</h3>
+                <div class="input-group">
+                    <input type="text" id="username" placeholder="Your Instagram username" value="@yourusername">
+                </div>
+                <button onclick="analyzeProfile()">Analyze Profile</button>
+                <div id="profileTips"></div>
+            </div>
+
+            <div class="card">
+                <h3>📊 Engagement Tracker</h3>
+                <div class="input-group">
+                    <input type="number" id="dailyPosts" placeholder="Posts per day (1-3)" value="1">
+                    <input type="number" id="dailyStories" placeholder="Stories per day (3-10)" value="5">
+                </div>
+                <button onclick="calculateEngagement()">Calculate Optimal Schedule</button>
+                <div id="engagementPlan"></div>
+            </div>
+
+            <div class="card content-ideas">
+                <h3>💡 10 Fresh Content Ideas</h3>
+                <div class="input-group">
+                    <input type="text" id="niche" placeholder="Your niche (fashion, fitness, food...)" value="fitness">
+                </div>
+                <button onclick="generateIdeas()">Generate Ideas</button>
+                <div id="contentIdeas"></div>
+            </div>
+
+            <div class="card">
+                <h3>📈 Growth Tracker</h3>
+                <canvas id="growthChart" class="chart-container"></canvas>
+                <button onclick="updateChart()">Update Growth Data</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>🔥 Daily Growth Checklist</h3>
+            <ul class="tips-list" id="dailyChecklist">
+                <!-- Dynamic checklist -->
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        let chart;
+
+        // Initialize chart
+        function initChart() {
+            const ctx = document.getElementById('growthChart').getContext('2d');
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'],
+                    datasets: [{
+                        label: 'Followers',
+                        data: [1234, 1456, 1789, 2345, 3124],
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: { y: { beginAtZero: false } }
+                }
+            });
+        }
+
+        function analyzeProfile() {
+            const username = document.getElementById('username').value;
+            const tips = document.getElementById('profileTips');
+            tips.innerHTML = `
+                <h4>✅ Profile Score: 87/100</h4>
+                <ul class="tips-list">
+                    <li><strong>Bio:</strong> Add a clear CTA + link in bio (use Linktree)</li>
+                    <li><strong>Profile Pic:</strong> Use high-quality face photo</li>
+                    <li><strong>Highlights:</strong> Create 5-7 story highlights</li>
+                    <li><strong>Posts:</strong> ${username} - Consistent grid aesthetic needed</li>
+                </ul>
+                <p><em>Pro Tip: Use 3 emojis max in bio + niche keywords</em></p>
+            `;
+        }
+
+        function calculateEngagement() {
+            const posts = parseInt(document.getElementById('dailyPosts').value);
+            const stories = parseInt(document.getElementById('dailyStories').value);
+            const plan = document.getElementById('engagementPlan');
+            
+            plan.innerHTML = `
+                <h4>🎯 Your Optimal Schedule</h4>
+                <div style="background: #f0f8ff; padding: 20px; border-radius: 10px; margin: 10px 0;">
+                    <p><strong>Posts:</strong> ${posts}/day @ ${getOptimalTimes(posts)}</p>
+                    <p><strong>Stories:</strong> ${stories}/day (mix polls/questions)</p>
+                    <p><strong>Engagement Time:</strong> 30-45 min/day commenting on similar accounts</p>
+                    <p><strong>Expected Growth:</strong> +${(posts * 25 + stories * 8)} followers/week</p>
+                </div>
+            `;
+        }
+
+        function getOptimalTimes(posts) {
+            const times = ['8-10 AM', '12-2 PM', '6-9 PM'];
+            return posts === 1 ? times[2] : `${times[0]}, ${times[2]}`;
+        }
+
+        function generateIdeas() {
+            const niche = document.getElementById('niche').value.toLowerCase();
+            const ideasDiv = document.getElementById('contentIdeas');
+            const ideas = [
+                `Behind-the-scenes of your ${niche} routine`,
+                `5 ${niche} mistakes beginners make`,
+                `"What I eat in a day" ${niche} edition`,
+                `Q&A: Your top ${niche} questions answered`,
+                `Before/after ${niche} transformations`,
+                `Day in the life of a ${niche} creator`,
+                `Top 3 ${niche} products under $20`,
+                `Motivation Monday: ${niche} goals`,
+                `Trend challenge in ${niche} style`,
+                `Collaborate with another ${niche} creator`
+            ];
+            
+            ideasDiv.innerHTML = '<h4>🔥 Hot Content Ideas:</h4><ul class="tips-list">' + 
+                ideas.map(idea => `<li>${idea}</li>`).join('') + '</ul>';
+        }
+
+        function updateChart() {
+            chart.data.datasets[0].data.push(chart.data.datasets[0].data[chart.data.datasets[0].data.length - 1] * 1.15);
+            chart.data.labels.push(`Week ${chart.data.labels.length + 1}`);
+            if (chart.data.labels.length > 10) {
+                chart.data.labels.shift();
+                chart.data.datasets[0].data.shift();
+            }
+            chart.update();
+        }
+
+        function loadDailyChecklist() {
+            const checklist = [
+                "✅ Post 1 Reel (15-30s, trending audio)",
+                "✅ Reply to all comments within 1 hour",
+                "✅ Story with poll/question sticker",
+                "✅ Engage with 20 accounts in your niche",
+                "✅ Analyze yesterday's top post",
+                "✅ Plan tomorrow's content",
+                "✅ Use 5-15 relevant hashtags"
+            ];
+            document.getElementById('dailyChecklist').innerHTML = checklist.map(item => `<li>${item}</li>`).join('');
+        }
+
+        // Initialize app
+        window.onload = function() {
+            initChart();
+            analyzeProfile();
+            calculateEngagement();
+            generateIdeas();
+            loadDailyChecklist();
+            
+            // Auto-refresh stats every 30s
+            setInterval(() => {
+                document.getElementById('growthRate').textContent = `+${(Math.random()*5 + 8).toFixed(1)}%`;
+            }, 30000);
+        };
+    </script>
+</body>
+                      </html>
